@@ -1,0 +1,1 @@
+-keep class dev.pixelshade.shizuku.ShellService { <init>(...); }
