@@ -77,7 +77,7 @@ You need JDK 17 or later and the Android SDK.
 ./gradlew installRelease
 ```
 
-The release build is signed with the debug key, so you can install it straight from your computer.
+Without a `keystore.properties` file in the project root, the release build is signed with your local debug key, so you can install it straight from your computer. It can't be installed over the APK from the Releases page; uninstall that first.
 
 ## License
 
