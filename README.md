@@ -8,7 +8,7 @@ Built and tested on a Galaxy S23 Ultra (One UI 8, Android 16). Other Samsung pho
 
 Samsung's panel has tiles I never use, like SmartThings, and no version of One UI before 8.5 lets you remove them. But upgrading bumps the phone's bootloader version (the "bit") to 9/A, which blocks downgrading and disables bootloader unlocking for good. I didn't want to give that up just to clean up a panel, so I built my own instead.
 
-> I think taking bootloader unlocking away from phones people have already bought is wrong. If Samsung launched a new model without it, buyers could decide before paying. Removing it from a device after the sale changes the deal without asking, and the downgrade lock means there's no going back. Owners are left with a bad choice: keep a phone that no longer gets security updates, or give up a feature they paid for. Locking only new models would have been the fair way to do it.
+> I believe taking bootloader unlocking away from phones people have already bought is wrong. If Samsung launched a new model without it, buyers could decide before paying. Removing it from a device after the sale changes the deal without asking, and the downgrade lock means there's no going back. Owners are left with a bad choice: keep a phone that no longer gets security updates, or give up a feature they paid for. Locking only new models would have been the fair way to do it.
 >
 > Google is heading the same way, requiring that even apps installed from outside the Play Store come from developers it has verified. I think Android is moving away from the freedom that made it worth choosing in the first place. To learn more, see [Keep Android Open](https://keepandroidopen.org/).
 
@@ -27,6 +27,19 @@ I'm not an Android developer. This app was built with [Claude](https://claude.co
   - **Quick pull down:** a swipe on the left or right side of the status bar opens the full panel at once.
   - **Block shade on lock screen:** Samsung's shade closes as soon as it's pulled down on the lock screen.
   - **Backup and restore:** save your settings to a file and load them back.
+
+## Screenshots
+
+<p>
+  <img src="readme-screenshots/s1.webp" width="32%" alt="Collapsed panel with notifications">
+  <img src="readme-screenshots/s2.webp" width="32%" alt="Expanded panel with brightness slider, tiles and media controls">
+  <img src="readme-screenshots/s3a.webp" width="32%" alt="App permissions">
+</p>
+<p>
+  <img src="readme-screenshots/s3b.webp" width="32%" alt="Panel settings and backup">
+  <img src="readme-screenshots/s4.webp" width="32%" alt="Editing tiles">
+  <img src="readme-screenshots/s5.webp" width="32%" alt="Hidden tiles and app shortcuts">
+</p>
 
 ## Requirements
 
