@@ -1,6 +1,6 @@
 # PixelShade
 
-A Pixel / Android 17 style notification shade for Samsung phones running One UI. It replaces Samsung's panel without root, using an accessibility service, with optional Shizuku support for system toggles. The design follows Material Design 3 (Material You), with colors taken from your system theme.
+A Pixel / Android 17 style notification shade for Samsung phones running One UI. It replaces Samsung's panel without root, using an accessibility service, with optional Shizuku support for system toggles. The design follows Material Design 3 (Material You), with colours taken from your system theme, or your own accent colour.
 
 Built and tested on a Galaxy S23 Ultra (One UI 8, Android 16). Other Samsung phones may work but haven't been tried.
 
@@ -26,7 +26,9 @@ I'm not an Android developer. This app was built with [Claude](https://claude.co
 - **Settings:**
   - **Quick pull down:** a swipe on the left or right side of the status bar opens the full panel at once.
   - **Block shade on lock screen:** Samsung's shade closes as soon as it's pulled down on the lock screen.
+  - **Accent colour:** follow the system's Material You colours, or pick your own colour and contrast level.
   - **Backup and restore:** save your settings to a file and load them back.
+- **About page** with the installed version and a link to check GitHub for updates. PixelShade has no internet permission, so it never connects anywhere itself.
 
 ## Screenshots
 

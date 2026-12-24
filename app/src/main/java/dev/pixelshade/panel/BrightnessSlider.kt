@@ -47,6 +47,7 @@ private val ThumbWidth = 4.dp
 private val ThumbGap = 6.dp
 private val InnerCorner = 4.dp
 private val MinActiveWidth = 48.dp
+private val MinSnap = 24.dp
 private val IconSize = 24.dp
 private val IconPadding = 12.dp
 
@@ -150,5 +151,6 @@ private fun Density.thumbRange(width: Float): ClosedFloatingPointRange<Float> {
 
 private fun PointerInputScope.sliderValueAt(x: Float): Float {
     val range = thumbRange(size.width.toFloat())
+    if (x - range.start < MinSnap.toPx()) return 0f
     return ((x - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
 }

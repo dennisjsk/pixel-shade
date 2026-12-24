@@ -9,6 +9,26 @@ import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.Row
+import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,9 +52,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -129,30 +146,45 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+enum class Screen(val title: String) {
+    HOME("PixelShade"),
+    EDIT_TILES("Edit tiles"),
+    ABOUT("About"),
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App(startInEdit: Boolean) {
-    var isEditing by rememberSaveable { mutableStateOf(startInEdit) }
-    BackHandler(enabled = isEditing) { isEditing = false }
+    var screen by rememberSaveable { mutableStateOf(if (startInEdit) Screen.EDIT_TILES else Screen.HOME) }
+    BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (isEditing) "Edit tiles" else "PixelShade") },
+                title = { Text(screen.title) },
                 navigationIcon = {
-                    if (isEditing) {
-                        IconButton(onClick = { isEditing = false }) {
+                    if (screen != Screen.HOME) {
+                        IconButton(onClick = { screen = Screen.HOME }) {
                             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
                         }
                     }
                 },
                 actions = {
-                    if (!isEditing) TextButton(onClick = { isEditing = true }) { Text("Edit tiles") }
+                    if (screen == Screen.HOME) {
+                        TextButton(onClick = { screen = Screen.EDIT_TILES }) { Text("Edit tiles") }
+                        IconButton(onClick = { screen = Screen.ABOUT }) {
+                            Icon(Icons.Outlined.Info, contentDescription = "About")
+                        }
+                    }
                 },
             )
         },
     ) { padding ->
-        if (isEditing) EditTiles(padding) else Onboarding(padding)
+        when (screen) {
+            Screen.HOME -> Onboarding(padding)
+            Screen.EDIT_TILES -> EditTiles(padding)
+            Screen.ABOUT -> About(padding)
+        }
     }
 }
 
@@ -189,6 +221,8 @@ fun Onboarding(contentPadding: PaddingValues) {
                 { blocksLockScreenShade }, { blocksLockScreenShade = it },
             )
         }
+        item { SectionHeader("Appearance") }
+        item { AccentRow() }
         item { SectionHeader("Backup") }
         item { BackupRows() }
     }
@@ -241,7 +275,6 @@ fun SwitchSettingRow(title: String, summary: String, get: PanelSettings.() -> Bo
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuickPullDownRow() {
     val context = LocalContext.current
@@ -252,22 +285,142 @@ fun QuickPullDownRow() {
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Swipe down from this side of the status bar to open the full panel at once.")
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    QuickPullDown.entries.forEachIndexed { index, option ->
-                        SegmentedButton(
-                            selected = selected == option,
-                            onClick = {
-                                selected = option
-                                settings.quickPullDown = option
-                            },
-                            shape = SegmentedButtonDefaults.itemShape(index, QuickPullDown.entries.size),
-                        ) { Text(option.label) }
+                ChoiceRow(QuickPullDown.entries, selected, { it.label }) {
+                    selected = it
+                    settings.quickPullDown = it
+                }
+            }
+        },
+    )
+}
+
+@Composable
+fun AccentRow() {
+    val context = LocalContext.current
+    val settings = remember { PanelSettings(context) }
+    var accent by remember { mutableStateOf(settings.accent) }
+    var color by remember { mutableStateOf(settings.accentColor) }
+    var contrast by remember { mutableStateOf(settings.contrast) }
+    var style by remember { mutableStateOf(settings.style) }
+    ListItem(
+        headlineContent = { Text("Accent colour") },
+        supportingContent = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Material You follows the system theme. Custom builds the panel's colours from one you pick.")
+                ChoiceRow(Accent.entries, accent, { it.label }) {
+                    if (it == Accent.CUSTOM && color == null) {
+                        color = systemColorScheme(context, false).primary.toArgb().also { seed -> settings.accentColor = seed }
+                    }
+                    accent = it
+                    settings.accent = it
+                }
+                val seed = color
+                if (accent == Accent.CUSTOM && seed != null) {
+                    HueSlider(seed) {
+                        color = it
+                        settings.accentColor = it
+                    }
+                    Text("Style")
+                    ChoiceRow(AccentStyle.entries, style, { it.label }) {
+                        style = it
+                        settings.style = it
+                    }
+                    Text("Contrast")
+                    ChoiceRow(Contrast.entries, contrast, { it.label }) {
+                        contrast = it
+                        settings.contrast = it
                     }
                 }
             }
         },
     )
 }
+
+@Composable
+fun HueSlider(color: Int, onChange: (Int) -> Unit) {
+    val hsv = remember(color) { FloatArray(3).also { android.graphics.Color.colorToHSV(color, it) } }
+    Box(contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(12.dp)
+                .clip(CircleShape)
+                .background(Brush.horizontalGradient((0..6).map { Color.hsv(it * 60f, 1f, 1f) })),
+        )
+        Slider(
+            value = hsv[0],
+            valueRange = 0f..360f,
+            onValueChange = {
+                onChange(android.graphics.Color.HSVToColor(floatArrayOf(it, hsv[1].coerceAtLeast(0.5f), hsv[2].coerceAtLeast(0.5f))))
+            },
+            colors = SliderDefaults.colors(
+                thumbColor = Color(color),
+                activeTrackColor = Color.Transparent,
+                inactiveTrackColor = Color.Transparent,
+                activeTickColor = Color.Transparent,
+                inactiveTickColor = Color.Transparent,
+            ),
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun <T> ChoiceRow(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
+        options.forEachIndexed { index, option ->
+            ToggleButton(
+                checked = option == selected,
+                onCheckedChange = { onSelect(option) },
+                modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
+                shapes = when (index) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                },
+                contentPadding = PaddingValues(horizontal = 4.dp),
+            ) { Text(label(option), maxLines = 1) }
+        }
+    }
+}
+
+@Composable
+fun About(contentPadding: PaddingValues) {
+    val context = LocalContext.current
+    val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
+    fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    LazyColumn(contentPadding = contentPadding, modifier = Modifier.fillMaxSize()) {
+        item {
+            ListItem(
+                headlineContent = { Text("PixelShade $version") },
+                supportingContent = { Text("A Pixel-style notification shade for Samsung phones.") },
+            )
+        }
+        item {
+            ListItem(
+                headlineContent = { Text("Check for updates") },
+                supportingContent = { Text("Opens the latest release on GitHub. You have version $version.") },
+                modifier = Modifier.clickable { open("$REPO_URL/releases/latest") },
+            )
+        }
+        item {
+            ListItem(
+                headlineContent = { Text("Source code") },
+                supportingContent = { Text(REPO_URL.removePrefix("https://")) },
+                modifier = Modifier.clickable { open(REPO_URL) },
+            )
+        }
+        item {
+            ListItem(
+                headlineContent = { Text("License") },
+                supportingContent = { Text("GNU General Public License v3.0") },
+                modifier = Modifier.clickable { open("$REPO_URL/blob/main/LICENSE") },
+            )
+        }
+    }
+}
+
+const val REPO_URL = "https://github.com/dennisjsk/pixel-shade"
 
 @Composable
 fun SectionHeader(text: String) {

@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -122,6 +123,7 @@ fun Panel(window: PanelWindow) {
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
+                    .wrapContentSize(Alignment.TopStart)
                     .fillMaxSize(1f / BACKDROP_SCALE)
                     .graphicsLayer {
                         alpha = window.backdropReveal
