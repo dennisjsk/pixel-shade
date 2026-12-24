@@ -17,8 +17,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ComposeUiFlags
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.AndroidUiDispatcher
@@ -50,7 +48,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
-@OptIn(ExperimentalComposeUiApi::class)
 class PanelWindow(val context: Context) {
     private val windowManager = context.getSystemService(WindowManager::class.java)
     private val scope = CoroutineScope(AndroidUiDispatcher.Main)
@@ -101,7 +98,6 @@ class PanelWindow(val context: Context) {
         get() = 0.7f * backdropReveal + 0.3f * expansion
 
     init {
-        ComposeUiFlags.isAdaptiveRefreshRateEnabled = false
         scope.launch {
             media.sessions.map { it.isNotEmpty() }.distinctUntilChanged().collect {
                 if (!isShown) return@collect
