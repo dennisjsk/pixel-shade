@@ -3,6 +3,7 @@ package dev.pixelshade.panel
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -34,12 +35,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.pixelshade.tiles.Tile
+import kotlin.math.abs
 
 class TileActions(val onClick: (Tile) -> Unit, val onDetails: (Tile) -> Unit, val onLongClick: (Tile) -> Unit)
 
@@ -112,7 +118,7 @@ fun TilePager(
         }
         Row(footerModifier.fillMaxWidth().height(PanelDimens.gridFooter), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.weight(1f))
-            PageIndicator(pages.size, pagerState.currentPage)
+            PageIndicator(pages.size) { pagerState.currentPage + pagerState.currentPageOffsetFraction }
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { footerEnd() }
         }
     }
@@ -212,20 +218,19 @@ private fun TileSurface(
 }
 
 @Composable
-private fun PageIndicator(pageCount: Int, currentPage: Int) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (pageCount > 1) {
-            repeat(pageCount) { page ->
-                val isCurrent = page == currentPage
-                val color by animateColorAsState(
-                    if (isCurrent) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outlineVariant,
-                )
-                val width by animateDpAsState(if (isCurrent) 16.dp else 6.dp)
-                Box(Modifier.size(width, 6.dp).clip(CircleShape).background(color))
-            }
+private fun PageIndicator(pageCount: Int, position: () -> Float) {
+    if (pageCount < 2) return
+    val active = MaterialTheme.colorScheme.onSurfaceVariant
+    val inactive = MaterialTheme.colorScheme.outlineVariant
+    Canvas(Modifier.size(6.dp * pageCount + 6.dp * (pageCount - 1) + 10.dp, 6.dp)) {
+        val dot = size.height
+        val extra = 10.dp.toPx()
+        var x = 0f
+        repeat(pageCount) { page ->
+            val fraction = (1 - abs(page - position())).coerceIn(0f, 1f)
+            val width = dot + extra * fraction
+            drawRoundRect(lerp(inactive, active, fraction), Offset(x, 0f), Size(width, dot), CornerRadius(dot / 2))
+            x += width + dot
         }
     }
 }
